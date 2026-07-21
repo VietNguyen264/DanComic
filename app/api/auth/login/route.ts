@@ -25,7 +25,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<LoginResp
     }
 
     // Get admin credentials from environment
-    const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+    const adminEmail = process.env.ADMIN_EMAIL;
     const adminPassword = process.env.ADMIN_PASSWORD;
 
     // Check admin credentials (strict)

@@ -16,7 +16,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const { email, password, ...bookData } = body;
 
     // Validate admin credentials
-    const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+    const adminEmail = process.env.ADMIN_EMAIL;
     const adminPassword = process.env.ADMIN_PASSWORD;
 
     if (email !== adminEmail || password !== adminPassword) {
