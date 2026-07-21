@@ -138,17 +138,17 @@ export default function GioHangPage() {
     return (
       <div className="bg-white min-h-screen">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+        <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-4 mb-4">
               <Link href="/danh-sach/sach">
-                <Button type="primary" icon={<ArrowLeftOutlined />}>
+                <Button type="primary" icon={<ArrowLeftOutlined />} className="bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]">
                   Quay lại
                 </Button>
               </Link>
             </div>
             <h1 className="text-4xl font-bold mb-2">Giỏ Hàng</h1>
-            <p className="text-lg text-blue-100">
+            <p className="text-lg text-red-100">
               Quản lý các sách bạn muốn mua
             </p>
           </div>
@@ -167,7 +167,7 @@ export default function GioHangPage() {
             }}
           >
             <Link href="/danh-sach/sach">
-              <Button type="primary">
+              <Button type="primary" className="bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]">
                 Tiếp tục mua sắm
               </Button>
             </Link>
@@ -180,17 +180,17 @@ export default function GioHangPage() {
   return (
     <div className="bg-white min-h-screen">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+      <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4 mb-4">
             <Link href="/danh-sach/sach">
-              <Button type="primary" icon={<ArrowLeftOutlined />}>
+              <Button type="primary" icon={<ArrowLeftOutlined />} className="bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]">
                 Quay lại
               </Button>
             </Link>
           </div>
           <h1 className="text-4xl font-bold mb-2">Giỏ Hàng</h1>
-          <p className="text-lg text-blue-100">
+          <p className="text-lg text-red-100">
             {cartBooksWithDetails.length} sản phẩm trong giỏ hàng
           </p>
         </div>

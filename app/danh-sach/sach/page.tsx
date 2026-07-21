@@ -81,10 +81,10 @@ export default function SachPage() {
   return (
     <div className="bg-white min-h-screen">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+      <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold mb-2">Thư Viện Sách</h1>
-          <p className="text-lg text-blue-100">
+          <p className="text-lg text-red-100">
             Khám phá vô vàn sách truyện - tiểu thuyết hay và nổi tiếng
           </p>
         </div>
@@ -155,7 +155,7 @@ export default function SachPage() {
                       onClick={() => handlePageClick(index)}
                       className={`w-10 h-10 rounded flex items-center justify-center font-medium transition-colors ${
                         index === currentPage
-                          ? "bg-blue-600 text-white"
+                          ? "bg-red-600 text-white"
                           : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                       }`}
                     >
@@ -168,7 +168,7 @@ export default function SachPage() {
                 {currentPage < totalPages - 1 && (
                   <button
                     onClick={handleNext}
-                    className="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                    className="px-3 py-2 rounded bg-red-600 text-white hover:bg-red-700 transition-colors"
                   >
                     →
                   </button>

@@ -35,7 +35,7 @@ export default function ScrollToTop() {
       icon={<ArrowUpOutlined />}
       type="primary"
       onClick={scrollToTop}
-      className="bg-blue-600 hover:bg-blue-700"
+      className="bg-[#E53E3E] hover:bg-[#c53030]"
       tooltip="Quay lại đầu trang"
     />
   );

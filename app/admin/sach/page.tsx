@@ -221,7 +221,7 @@ export default function AdminBookPage() {
                 size="large"
                 icon={<PlusOutlined />}
                 onClick={() => setIsModalVisible(true)}
-                className="bg-blue-600 hover:bg-blue-700 border-blue-600"
+                className="bg-[#E53E3E] hover:bg-[#c53030] border-[#E53E3E]"
               >
                 Thêm sách mới
               </Button>

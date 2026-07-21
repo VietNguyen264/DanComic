@@ -38,15 +38,15 @@ export default function ForgotPasswordPage() {
 
   const steps = [
     {
-      title: <span className="text-green-400">Xác nhận Email</span>,
+      title: <span className="text-red-400">Xác nhận Email</span>,
       content: <span className="text-gray-300">Nhập email của bạn</span>,
     },
     {
-      title: <span className="text-green-400">Đặt lại Mật khẩu</span>,
+      title: <span className="text-red-400">Đặt lại Mật khẩu</span>,
       content: <span className="text-gray-300">Nhập mật khẩu mới</span>,
     },
     {
-      title: <span className="text-green-400">Hoàn tất</span>,
+      title: <span className="text-red-400">Hoàn tất</span>,
       content: <span className="text-gray-300">Mật khẩu đã được cập nhật</span>,
     },
   ];
@@ -164,7 +164,7 @@ export default function ForgotPasswordPage() {
 
         {step === 2 && (
           <div className="text-center space-y-4">
-            <div className="text-green-500 text-5xl mb-4">✓</div>
+            <div className="text-red-500 text-5xl mb-4">✓</div>
             <p className="text-white text-lg">Mật khẩu của bạn đã được cập nhật thành công!</p>
             <Link href="/auth/login">
               <Button

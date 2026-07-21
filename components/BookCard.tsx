@@ -38,10 +38,21 @@ function BookCard({
 
   return (
     <div
-      className={`flex gap-4 p-4 rounded-lg transition-all duration-300 hover:shadow-xl ${
-        isDark ? "bg-gray-800" : "bg-white border border-gray-200"
+      className={`relative flex gap-4 p-4 rounded-lg transition-all duration-300 hover:shadow-xl ${
+        isDark ? "bg-gray-800" : "bg-gray-900 border border-gray-700"
       }`}
     >
+      <div className="absolute right-4 top-4">
+        <span
+          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+            type === "sach"
+              ? "bg-[#E53E3E]/15 text-[#E53E3E] border-[#E53E3E]/30"
+              : "bg-[#E53E3E]/10 text-[#E53E3E] border border-[#E53E3E]/40"
+          }`}
+        >
+          {type === "sach" ? "Sách" : "Truyện"}
+        </span>
+      </div>
       {/* Cover Image */}
       <div className="shrink-0">
         <Image
@@ -135,7 +146,7 @@ function BookCard({
                 : `/danh-sach/sach/${id}`;
               router.push(path);
             }}
-            className="w-full font-semibold"
+            className="w-full font-semibold bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]"
           >
             {type === "truyen" ? "ĐỌC TRUYỆN" : "XEM SẢN PHẨM"}
           </Button>

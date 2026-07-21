@@ -8,7 +8,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: '#dc2626', // Red-600
+        primary: '#E53E3E', // DanComic red
         'dark-bg': '#111827', // Gray-900
         'dark-card': '#1f2937', // Gray-800
         'light-bg': '#ffffff',

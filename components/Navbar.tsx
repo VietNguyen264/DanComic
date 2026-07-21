@@ -121,15 +121,25 @@ export default function Navbar() {
               </Link>
             )}
 
-            <Dropdown menu={{ items: userMenuItems }}>
-              <a
-                onClick={(e) => e.preventDefault()}
-                className="flex items-center gap-2 hover:text-red-600 transition-colors cursor-pointer"
+            {(!isAdmin && !isLoggedIn) ? (
+              <Link
+                href="/auth/login"
+                className="flex items-center gap-2 hover:text-red-600 transition-colors"
               >
                 <UserOutlined />
-                {isLoggedIn && userName ? userName : isAdmin ? "Tài khoản" : "Đăng nhập"}
-              </a>
-            </Dropdown>
+                Đăng nhập
+              </Link>
+            ) : (
+              <Dropdown menu={{ items: userMenuItems }}>
+                <a
+                  onClick={(e) => e.preventDefault()}
+                  className="flex items-center gap-2 hover:text-red-600 transition-colors cursor-pointer"
+                >
+                  <UserOutlined />
+                  {isLoggedIn && userName ? userName : isAdmin ? "Tài khoản" : "Đăng nhập"}
+                </a>
+              </Dropdown>
+            )}
           </div>
 
           {/* Mobile Menu Button */}

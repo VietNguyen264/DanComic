@@ -69,8 +69,8 @@ export default function AdminDashboard() {
               <Statistic
                 title={<span className="text-gray-300 text-xs sm:text-sm">Tổng Sách</span>}
                 value={bookCount}
-                prefix={<BookOutlined className="text-blue-500" />}
-                styles={{ content: { color: "#3b82f6", fontSize: '1.5rem' } }}
+                prefix={<BookOutlined className="text-red-500" />}
+                styles={{ content: { color: "#E53E3E", fontSize: '1.5rem' } }}
               />
             </Card>
           </Col>
@@ -79,8 +79,8 @@ export default function AdminDashboard() {
               <Statistic
                 title={<span className="text-gray-300 text-xs sm:text-sm">Tổng Truyện</span>}
                 value={comicCount}
-                prefix={<FileTextOutlined className="text-green-500" />}
-                styles={{ content: { color: "#10b981", fontSize: '1.5rem' } }}
+                prefix={<FileTextOutlined className="text-red-500" />}
+                styles={{ content: { color: "#E53E3E", fontSize: '1.5rem' } }}
               />
             </Card>
           </Col>
@@ -89,8 +89,8 @@ export default function AdminDashboard() {
               <Statistic
                 title={<span className="text-gray-300 text-xs sm:text-sm">Người Dùng</span>}
                 value={3542}
-                prefix={<UserOutlined className="text-purple-500" />}
-                styles={{ content: { color: "#a855f7", fontSize: '1.5rem' } }}
+                prefix={<UserOutlined className="text-red-500" />}
+                styles={{ content: { color: "#E53E3E", fontSize: '1.5rem' } }}
               />
             </Card>
           </Col>
@@ -126,7 +126,7 @@ export default function AdminDashboard() {
                 <Button
                   type="primary"
                   size="large"
-                  className="w-full bg-blue-600 hover:bg-blue-700 border-blue-600 text-sm sm:text-base"
+                  className="w-full bg-[#E53E3E] hover:bg-[#c53030] border-[#E53E3E] text-sm sm:text-base"
                 >
                   Quản Lý Sách
                 </Button>
@@ -152,7 +152,7 @@ export default function AdminDashboard() {
                 <Button
                   type="primary"
                   size="large"
-                  className="w-full bg-green-600 hover:bg-green-700 border-green-600 text-sm sm:text-base"
+                  className="w-full bg-[#E53E3E] hover:bg-[#c53030] border-[#E53E3E] text-sm sm:text-base"
                 >
                   Quản Lý Truyện Tranh
                 </Button>

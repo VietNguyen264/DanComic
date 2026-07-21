@@ -118,7 +118,7 @@ export default function BookDetailPage() {
                 className="w-full rounded-lg shadow-lg object-cover"
               />
               <div className="mt-4 text-center">
-                <span className="inline-block bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm font-medium">
+                <span className="inline-block bg-[#E53E3E]/15 text-[#E53E3E] px-3 py-1 rounded-full text-sm font-medium border border-[#E53E3E]/30">
                   {book.bookGenre}
                 </span>
               </div>
@@ -148,7 +148,7 @@ export default function BookDetailPage() {
                 <div>
                   <p className="text-gray-600 text-sm mb-1">Tình trạng</p>
                   <p className="text-xl font-semibold">
-                    <span className={inStock ? "text-green-600" : "text-red-600"}>
+                    <span className={inStock ? "text-red-500" : "text-red-600"}>
                       {inStock ? "✓ Còn hàng" : "Hết hàng"}
                     </span>
                   </p>

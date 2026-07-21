@@ -120,18 +120,17 @@ export default function TheoDoinTruyenPage() {
     return (
       <div className="bg-gray-900 min-h-screen">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-800 text-white py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-4 mb-4">
-              <Link href="/danh-sach/truyen">
-                <Button type="primary" icon={<ArrowLeftOutlined />}>
-                  Quay lại
-                </Button>
-              </Link>
-            </div>
-            <h1 className="text-4xl font-bold mb-2">Truyện Đã Theo Dõi</h1>
-            <p className="text-lg text-purple-100">
-              Quản lý danh sách các truyện bạn đang theo dõi
+      <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-4 mb-4">
+            <Link href="/danh-sach/truyen">
+              <Button type="primary" icon={<ArrowLeftOutlined />} className="bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]">
+                Quay lại
+              </Button>
+            </Link>
+          </div>
+          <h1 className="text-4xl font-bold mb-2">Truyện Đã Theo Dõi</h1>
+          <p className="text-lg text-red-100">
             </p>
           </div>
         </div>
@@ -162,17 +161,17 @@ export default function TheoDoinTruyenPage() {
   return (
     <div className="bg-gray-900 min-h-screen">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-600 to-purple-800 text-white py-12">
+      <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4 mb-4">
             <Link href="/danh-sach/truyen">
-              <Button type="primary" icon={<ArrowLeftOutlined />}>
+              <Button type="primary" icon={<ArrowLeftOutlined />} className="bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]">
                 Quay lại
               </Button>
             </Link>
           </div>
           <h1 className="text-4xl font-bold mb-2">Truyện Đã Theo Dõi</h1>
-          <p className="text-lg text-purple-100">
+          <p className="text-lg text-red-100">
             Quản lý danh sách các truyện bạn đang theo dõi ({bookmarkedComics.length})
           </p>
         </div>

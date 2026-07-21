@@ -208,10 +208,10 @@ export default function BookList() {
         <div>
           <h2 className="text-2xl font-bold mb-2">THI GIỮA KỲ - Đợt 2</h2>
           <div className="flex gap-4">
-            <span className="bg-blue-50 text-blue-600 px-3 py-1 rounded-full text-sm border border-blue-100">
+            <span className="bg-[#E53E3E]/10 text-[#E53E3E] px-3 py-1 rounded-full text-sm border border-[#E53E3E]/20">
               Họ tên: {thongTinSV.fullName || "Nguyễn Quốc Việt"}
             </span>
-            <span className="bg-purple-50 text-purple-600 px-3 py-1 rounded-full text-sm border border-purple-100">
+            <span className="bg-[#E53E3E]/10 text-[#E53E3E] px-3 py-1 rounded-full text-sm border border-[#E53E3E]/20">
               MSSV: {thongTinSV.studentId || "124000901"}
             </span>
           </div>

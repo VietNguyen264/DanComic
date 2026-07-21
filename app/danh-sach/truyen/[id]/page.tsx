@@ -162,7 +162,7 @@ export default function ComicDetailPage() {
         {/* Title and Genre */}
         <h1 className="text-4xl font-bold mb-2">{comic.comicName}</h1>
         <div className="flex gap-2 mb-6">
-          <span className="bg-purple-600 px-3 py-1 rounded-full text-sm">
+          <span className="bg-red-600 px-3 py-1 rounded-full text-sm text-white">
             {comic.comicGenre}
           </span>
           <span className="bg-gray-700 px-3 py-1 rounded-full text-sm">
@@ -271,7 +271,7 @@ export default function ComicDetailPage() {
                   <button
                     key={chapter.id}
                     onClick={() => handleReadChapter(chapter.number)}
-                    className="bg-gray-700 hover:bg-purple-600 p-3 rounded text-left transition duration-200"
+                    className="bg-gray-700 hover:bg-red-700 p-3 rounded text-left transition duration-200"
                   >
                     <div className="font-semibold">{chapter.title}</div>
                     <div className="text-xs text-gray-400">{chapter.date}</div>

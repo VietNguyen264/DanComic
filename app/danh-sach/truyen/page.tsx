@@ -80,10 +80,10 @@ export default function TruyenPage() {
   return (
     <div className="bg-gray-900 min-h-screen">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-600 to-purple-800 text-white py-12">
+      <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold mb-2">Truyện Tranh Online</h1>
-          <p className="text-lg text-purple-100">
+          <p className="text-lg text-red-100">
             Đọc ngay các truyện tranh hot nhất từ Hàn Quốc, Trung Quốc và Nhật Bản
           </p>
         </div>

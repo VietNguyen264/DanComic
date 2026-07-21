@@ -226,7 +226,7 @@ export default function AdminComicPage() {
                 size="large"
                 icon={<PlusOutlined />}
                 onClick={() => setIsModalVisible(true)}
-                className="bg-green-600 hover:bg-green-700 border-green-600"
+                className="bg-[#E53E3E] hover:bg-[#c53030] border-[#E53E3E]"
               >
                 Thêm truyện tranh mới
               </Button>
