@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import PaginatedBookGrid from "@/components/PaginatedBookGrid";
+import ScrollToTop from "@/components/ScrollToTop";
 import { Tabs, Button, Spin } from "antd";
 import { SettingOutlined } from "@ant-design/icons";
 import { useAuth } from "@/context/auth";
@@ -76,9 +77,9 @@ export default function Home() {
         </div>
       ) : (
         <div className="space-y-12">
-          {books.length > 0 && <PaginatedBookGrid books={books} type="sach" title="📚 Sách" />}
+          {books.length > 0 && <PaginatedBookGrid books={books} type="sach" title="📚 Tiểu thuyết - Truyện chữ" />}
           {books.length > 0 && <div className="border-t border-gray-700"></div>}
-          {comics.length > 0 && <PaginatedBookGrid books={comics} type="truyen" title="🔥 Truyện Tranh" />}
+          {comics.length > 0 && <PaginatedBookGrid books={comics} type="truyen" title="🔥 Truyện Tranh HOT" />}
           {books.length === 0 && comics.length === 0 && (
             <div className="text-center text-gray-400 py-12">Không có dữ liệu</div>
           )}
@@ -98,7 +99,7 @@ export default function Home() {
             <PaginatedBookGrid
               books={[...comics].sort((a, b) => (b.rating || 0) - (a.rating || 0))}
               type="truyen"
-              title="⭐ Truyện Hay Nhất"
+              title="⭐ Truyện hay của tuần"
             />
           )}
           {comics.length === 0 && <div className="text-center text-gray-400 py-12">Không có dữ liệu</div>}
@@ -114,7 +115,7 @@ export default function Home() {
         </div>
       ) : (
         <div className="space-y-12">
-          {books.length > 0 && <PaginatedBookGrid books={books} type="sach" title="📚 Sách" />}
+          {books.length > 0 && <PaginatedBookGrid books={books} type="sach" title="📚 Sách - Tiểu thuyết" />}
           {books.length === 0 && <div className="text-center text-gray-400 py-12">Không có dữ liệu</div>}
         </div>
       ),
@@ -138,9 +139,9 @@ export default function Home() {
       {/* Header Section */}
       <div className="bg-linear-to-r from-red-600 to-red-800 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-bold mb-2">Chào mừng đến DanComic</h1>
+          <h1 className="text-4xl font-bold mb-2">Chào mừng đến với DanComic</h1>
           <p className="text-lg text-red-100">
-            Khám phá hàng nghìn truyện tranh và sách truyện từ khắp nơi trên thế giới
+            Khám phá vô số truyện tranh online và tiểu thuyết đa thể loại.
           </p>
         </div>
       </div>
@@ -158,6 +159,7 @@ export default function Home() {
           }}
         />
       </div>
+      <ScrollToTop />
     </div>
   );
 }

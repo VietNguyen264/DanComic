@@ -25,9 +25,9 @@ export default function LienHePage() {
       {/* Header */}
       <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-bold mb-2">Liên Hệ Với Chúng Tôi</h1>
+          <h1 className="text-4xl font-bold mb-2">Liên Hệ Với Bản Giáo</h1>
           <p className="text-lg text-red-100">
-            Có câu hỏi hoặc ý kiến? Vấn đề của bạn với trang web sẽ giúp chúng tôi hoàn thiện hơn.
+            Có câu hỏi hoặc ý kiến? Vấn đề của đạo hữu với trang web sẽ giúp bản giáo hoàn thiện hơn.
           </p>
         </div>
       </div>
@@ -37,7 +37,7 @@ export default function LienHePage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Contact Form */}
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Gửi Tin Nhắn</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Gửi Thư Tín</h2>
 
             <Form
               form={form}
@@ -47,10 +47,10 @@ export default function LienHePage() {
             >
               <Form.Item
                 name="name"
-                rules={[{ required: true, message: "Vui lòng nhập tên của bạn" }]}
+                rules={[{ required: true, message: "Vui lòng nhập tên của đạo hữu" }]}
               >
                 <Input
-                  placeholder="Họ và tên"
+                  placeholder="Quý danh của đạo hữu (Họ và tên)"
                   size="large"
                   className="bg-gray-50"
                 />
@@ -59,13 +59,13 @@ export default function LienHePage() {
               <Form.Item
                 name="email"
                 rules={[
-                  { required: true, message: "Vui lòng nhập email" },
-                  { type: "email", message: "Email không hợp lệ" },
+                  { required: true, message: "Đạo hữu hãy để lại ấn ký" },
+                  { type: "email", message: "Ấn ký không hợp lệ" },
                 ]}
               >
                 <Input
                   prefix={<MailOutlined />}
-                  placeholder="Email"
+                  placeholder="Ấn ký (Email)"
                   size="large"
                   className="bg-gray-50"
                 />
@@ -73,11 +73,11 @@ export default function LienHePage() {
 
               <Form.Item
                 name="phone"
-                rules={[{ required: true, message: "Vui lòng nhập số điện thoại" }]}
+                rules={[{ required: true, message: "Vui lòng nhập số hiệu liên lạc" }]}
               >
                 <Input
                   prefix={<PhoneOutlined />}
-                  placeholder="Số điện thoại"
+                  placeholder="Số hiệu liên lạc (số điện thoại)"
                   size="large"
                   className="bg-gray-50"
                 />
@@ -85,7 +85,7 @@ export default function LienHePage() {
 
               <Form.Item
                 name="subject"
-                rules={[{ required: true, message: "Vui lòng nhập chủ đề" }]}
+                rules={[{ required: true, message: "Vui lòng cho bần đạo biết vấn đề của đạo hữu" }]}
               >
                 <Input
                   placeholder="Chủ đề"
@@ -97,13 +97,13 @@ export default function LienHePage() {
               <Form.Item
                 name="message"
                 rules={[
-                  { required: true, message: "Vui lòng nhập nội dung tin nhắn" },
-                  { min: 10, message: "Tin nhắn phải có ít nhất 10 ký tự" },
+                  { required: true, message: "Vui lòng nhập nội dung thư tín" },
+                  { min: 10, message: "Thư tín phải có ít nhất 10 ký tự" },
                 ]}
               >
                 <Input.TextArea
                   rows={6}
-                  placeholder="Nội dung tin nhắn..."
+                  placeholder="Nội dung thư tín..."
                   className="bg-gray-50"
                 />
               </Form.Item>
@@ -117,7 +117,7 @@ export default function LienHePage() {
                   block
                   className="bg-[#E53E3E] hover:bg-[#c53030] border-[#E53E3E] hover:border-[#c53030]"
                 >
-                  Gửi Tin Nhắn
+                  Gửi Truyền Tin
                 </Button>
               </Form.Item>
             </Form>
@@ -125,7 +125,7 @@ export default function LienHePage() {
 
           {/* Contact Information */}
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Thông Tin Liên Hệ</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Thông Tin Liên Hệ Của Bổn Giáo</h2>
 
             <div className="space-y-6">
               <div className="bg-gray-50 p-6 rounded-lg">
@@ -158,7 +158,7 @@ export default function LienHePage() {
                   <br />
                   Thứ 7: 09:00 - 12:00
                   <br />
-                  Chủ nhật: Đóng cửa
+                  Chủ nhật: Bổn giáo không hoạt động, bế môn tu luyện
                 </p>
               </div>
             </div>

@@ -84,7 +84,7 @@ export default function TruyenPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold mb-2">Truyện Tranh Online</h1>
           <p className="text-lg text-red-100">
-            Đọc ngay các truyện tranh hot nhất từ Hàn Quốc, Trung Quốc và Nhật Bản
+            Đọc ngay các truyện tranh thể loại Manhua, Manhwa, Manga đa dạng & hot nhất 
           </p>
         </div>
       </div>
