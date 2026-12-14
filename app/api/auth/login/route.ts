@@ -26,16 +26,26 @@ export async function POST(request: NextRequest): Promise<NextResponse<LoginResp
     }
 
     // Get admin credentials from environment
-    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const adminPassword = process.env.ADMIN_PASSWORD;
+    const normalizedEmail = email.trim().toLowerCase();
 
-    // Check admin credentials (strict)
-    if (email === adminEmail && password === adminPassword) {
+    // Check admin credentials (strict: reject wrong password for admin email)
+    if (adminEmail && normalizedEmail === adminEmail) {
+      if (password === adminPassword) {
+        const response = NextResponse.json(
+          { success: true, isAdmin: true, message: 'Đăng nhập Admin thành công!' },
+          { status: 200 }
+        );
+        setAdminSessionCookie(response, email.trim());
+        return response;
+      }
+
       const response = NextResponse.json(
-        { success: true, isAdmin: true, message: 'Đăng nhập Admin thành công!' },
-        { status: 200 }
+        { success: false, isAdmin: false, message: 'Mật khẩu Admin không chính xác!' },
+        { status: 401 }
       );
-      setAdminSessionCookie(response, email);
+      clearAdminSessionCookie(response);
       return response;
     }
 
