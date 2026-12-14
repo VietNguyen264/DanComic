@@ -2,12 +2,28 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Button, Empty, Spin, Table, message, Popconfirm, InputNumber, Row, Col } from "antd";
-import { ArrowLeftOutlined, DeleteOutlined, ShoppingOutlined } from "@ant-design/icons";
+import Image from "next/image";
+import {
+  Button,
+  Empty,
+  Spin,
+  message,
+  Popconfirm,
+  InputNumber,
+  Row,
+  Col,
+  Modal,
+  Form,
+  Input,
+} from "antd";
+import {
+  ArrowLeftOutlined,
+  DeleteOutlined,
+  ShoppingOutlined,
+  CheckCircleOutlined,
+} from "@ant-design/icons";
 import ScrollToTop from "@/components/ScrollToTop";
 import bookService, { BookType } from "@/services/book/book.service";
-import { useAuth } from "@/context/auth";
-import { useRouter } from "next/navigation";
 
 interface CartItem {
   bookId: string;
@@ -15,44 +31,50 @@ interface CartItem {
   addedDate: string;
 }
 
+interface CartBookDetail {
+  bookId: string;
+  bookName: string;
+  bookCover: string;
+  bookPrice: string;
+  quantity: number;
+  addedDate: string;
+  genres: string[];
+}
+
+interface CheckoutFormValues {
+  fullName: string;
+  phone: string;
+  address: string;
+  note?: string;
+}
+
+type RawBook = BookType & { id?: string };
+
 export default function GioHangPage() {
-  const router = useRouter();
-  const { isLoggedIn } = useAuth();
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [cartBooksWithDetails, setCartBooksWithDetails] = useState<any[]>([]);
+  const [cartBooksWithDetails, setCartBooksWithDetails] = useState<CartBookDetail[]>([]);
   const [loading, setLoading] = useState(true);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState<string | null>(null);
+  const [form] = Form.useForm<CheckoutFormValues>();
 
-  // Load cart items
   useEffect(() => {
-    if (!isLoggedIn) {
-      message.warning("Vui lòng đăng nhập để xem giỏ hàng");
-      router.push("/auth/login");
-      return;
-    }
-
     const loadCart = async () => {
       try {
         setLoading(true);
-
-        // Get cart from localStorage
         const cart = JSON.parse(localStorage.getItem("cart") || "{}") as Record<string, CartItem>;
 
         if (Object.keys(cart).length === 0) {
-          setCartItems([]);
           setCartBooksWithDetails([]);
-          setLoading(false);
           return;
         }
 
-        // Fetch all books from API
-        const allBooks = await bookService.getAllBooks();
-
-        // Map cart items with book details
+        const allBooks = (await bookService.getAllBooks()) as RawBook[];
         const cartItemsArray = Object.values(cart);
         const mapped = cartItemsArray
           .map((cartItem) => {
             const book = (allBooks || []).find(
-              (b: any) => (b.bookId || b.id) === cartItem.bookId
+              (b) => (b.bookId || b.id) === cartItem.bookId
             );
             if (!book) return null;
 
@@ -66,12 +88,12 @@ export default function GioHangPage() {
               genres: book.bookGenre ? [book.bookGenre] : [],
             };
           })
-          .filter(Boolean)
-          .sort((a: any, b: any) => 
-            new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+          .filter((item): item is CartBookDetail => item !== null)
+          .sort(
+            (a, b) =>
+              new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
           );
 
-        setCartItems(cartItemsArray);
         setCartBooksWithDetails(mapped);
       } catch (error) {
         console.error("Failed to load cart:", error);
@@ -82,13 +104,14 @@ export default function GioHangPage() {
     };
 
     loadCart();
-  }, [isLoggedIn, router]);
+  }, []);
 
   const handleRemoveItem = (bookId: string) => {
     const cart = JSON.parse(localStorage.getItem("cart") || "{}");
     delete cart[bookId];
     localStorage.setItem("cart", JSON.stringify(cart));
-    setCartBooksWithDetails(cartBooksWithDetails.filter((item) => item.bookId !== bookId));
+    window.dispatchEvent(new Event("dancomic:storage-updated"));
+    setCartBooksWithDetails((prev) => prev.filter((item) => item.bookId !== bookId));
     message.success("Đã xóa khỏi giỏ hàng");
   };
 
@@ -102,8 +125,9 @@ export default function GioHangPage() {
     if (cart[bookId]) {
       cart[bookId].quantity = newQuantity;
       localStorage.setItem("cart", JSON.stringify(cart));
-      setCartBooksWithDetails(
-        cartBooksWithDetails.map((item) =>
+      window.dispatchEvent(new Event("dancomic:storage-updated"));
+      setCartBooksWithDetails((prev) =>
+        prev.map((item) =>
           item.bookId === bookId ? { ...item, quantity: newQuantity } : item
         )
       );
@@ -111,200 +135,277 @@ export default function GioHangPage() {
   };
 
   const calculatePrice = (price: string | number, quantity: number) => {
-    const priceNum = typeof price === "string" 
-      ? parseInt(price.replace(/[^0-9]/g, "")) 
-      : price;
+    const priceNum =
+      typeof price === "string"
+        ? parseInt(price.replace(/[^0-9]/g, ""), 10) || 0
+        : price;
     return priceNum * quantity;
   };
 
-  const totalPrice = cartBooksWithDetails.reduce((sum, item) => {
-    return sum + calculatePrice(item.bookPrice, item.quantity);
-  }, 0);
+  const totalPrice = cartBooksWithDetails.reduce(
+    (sum, item) => sum + calculatePrice(item.bookPrice, item.quantity),
+    0
+  );
 
-  const handleCheckout = () => {
-    message.success("Tiếp tục đến thanh toán");
-    // TODO: Implement checkout
+  const handleConfirmOrder = async (values: CheckoutFormValues) => {
+    setSubmitting(true);
+    try {
+      const orderCode = `DC-${Date.now().toString().slice(-6)}`;
+      const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+      orders.unshift({
+        orderCode,
+        customer: values,
+        items: cartBooksWithDetails,
+        totalPrice,
+        createdAt: new Date().toISOString(),
+      });
+      localStorage.setItem("orders", JSON.stringify(orders));
+      localStorage.removeItem("cart");
+      window.dispatchEvent(new Event("dancomic:storage-updated"));
+
+      setCartBooksWithDetails([]);
+      setCheckoutOpen(false);
+      setOrderSuccess(orderCode);
+      form.resetFields();
+      message.success(`Đặt hàng thành công! Mã đơn: ${orderCode}`);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (loading) {
     return (
-      <div className="bg-white min-h-screen flex items-center justify-center">
+      <div className="bg-gray-900 min-h-screen flex items-center justify-center">
         <Spin size="large" />
       </div>
     );
   }
 
-  if (cartBooksWithDetails.length === 0) {
-    return (
-      <div className="bg-white min-h-screen">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-4 mb-4">
-              <Link href="/danh-sach/sach">
-                <Button type="primary" icon={<ArrowLeftOutlined />} className="bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]">
-                  Quay lại
-                </Button>
-              </Link>
-            </div>
-            <h1 className="text-4xl font-bold mb-2">Giỏ Hàng</h1>
-            <p className="text-lg text-red-100">
-              Quản lý các sách bạn muốn mua
-            </p>
-          </div>
-        </div>
-
-        {/* Empty State */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <Empty
-            description="Giỏ hàng của bạn trống"
-            className="text-gray-700"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Link href="/danh-sach/sach">
-              <Button type="primary" className="bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]">
-                Tiếp tục mua sắm
-              </Button>
-            </Link>
-          </Empty>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-gray-900 min-h-screen text-white">
       {/* Header */}
-      <div className="bg-gradient-to-r from-red-600 to-red-800 text-white py-12">
+      <div className="bg-linear-to-r from-red-600 to-red-800 text-white py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 mb-4">
+          <div className="mb-4">
             <Link href="/danh-sach/sach">
-              <Button type="primary" icon={<ArrowLeftOutlined />} className="bg-[#E53E3E] border-[#E53E3E] hover:bg-[#c53030]">
-                Quay lại
+              <Button
+                icon={<ArrowLeftOutlined />}
+                className="bg-gray-900/40 text-white border-white/30 hover:bg-gray-900/70"
+              >
+                Tiếp tục xem sách
               </Button>
             </Link>
           </div>
-          <h1 className="text-4xl font-bold mb-2">Giỏ Hàng</h1>
-          <p className="text-lg text-red-100">
-            {cartBooksWithDetails.length} sản phẩm trong giỏ hàng
+          <h1 className="text-3xl sm:text-4xl font-bold mb-1">Giỏ Hàng</h1>
+          <p className="text-red-100">
+            {cartBooksWithDetails.length > 0
+              ? `${cartBooksWithDetails.length} sản phẩm trong giỏ hàng`
+              : "Quản lý các sách bạn muốn mua"}
           </p>
         </div>
       </div>
 
-      {/* Cart Content */}
+      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Row gutter={24}>
-          {/* Cart Items */}
-          <Col xs={24} lg={16}>
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-6">Sản phẩm</h2>
-              <div className="space-y-4">
-                {cartBooksWithDetails.map((item) => (
-                  <div
-                    key={item.bookId}
-                    className="bg-white p-4 rounded-lg border border-gray-200 flex gap-4 items-center justify-between"
-                  >
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900">{item.bookName}</h3>
-                      <p className="text-sm text-gray-600 mt-1">
-                        {item.genres.join(", ")}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-6">
-                      <div className="text-right">
-                        <p className="text-lg font-bold text-red-600">
-                          {typeof item.bookPrice === "string"
-                            ? item.bookPrice
-                            : `${item.bookPrice.toLocaleString("vi-VN")} ₫`}
-                        </p>
-                      </div>
-
-                      <InputNumber
-                        min={1}
-                        value={item.quantity}
-                        onChange={(val) =>
-                          handleQuantityChange(item.bookId, val || 1)
-                        }
-                        style={{ width: "70px" }}
-                      />
-
-                      <div className="text-right min-w-[120px]">
-                        <p className="text-sm text-gray-600">Tổng cộng</p>
-                        <p className="text-lg font-bold text-red-600">
-                          {calculatePrice(item.bookPrice, item.quantity).toLocaleString(
-                            "vi-VN"
-                          )}{" "}
-                          ₫
-                        </p>
-                      </div>
-
-                      <Popconfirm
-                        title="Xóa khỏi giỏ hàng"
-                        description="Bạn có chắc chắn muốn xóa sản phẩm này?"
-                        onConfirm={() => handleRemoveItem(item.bookId)}
-                        okText="Có"
-                        cancelText="Không"
-                      >
-                        <Button danger icon={<DeleteOutlined />} />
-                      </Popconfirm>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Col>
-
-          {/* Order Summary */}
-          <Col xs={24} lg={8}>
-            <div className="bg-gray-50 rounded-lg p-6 sticky top-20 h-fit">
-              <h2 className="text-xl font-bold text-gray-900 mb-6">Tóm tắt đơn hàng</h2>
-
-              <div className="space-y-3 mb-6 pb-6 border-b border-gray-200">
-                <div className="flex justify-between text-gray-600">
-                  <span>Tạm tính:</span>
-                  <span>{totalPrice.toLocaleString("vi-VN")} ₫</span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>Phí vận chuyển:</span>
-                  <span>Miễn phí</span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>Thuế:</span>
-                  <span>Tính khi thanh toán</span>
-                </div>
-              </div>
-
-              <div className="flex justify-between text-xl font-bold text-gray-900 mb-6">
-                <span>Tổng cộng:</span>
-                <span className="text-red-600">{totalPrice.toLocaleString("vi-VN")} ₫</span>
-              </div>
-
-              <Button
-                type="primary"
-                size="large"
-                danger
-                block
-                icon={<ShoppingOutlined />}
-                onClick={handleCheckout}
-              >
-                Thanh toán
+        {orderSuccess ? (
+          <div className="max-w-lg mx-auto bg-gray-800/80 border border-gray-700 rounded-2xl p-8 text-center">
+            <CheckCircleOutlined className="text-5xl text-emerald-400 mb-4" />
+            <h2 className="text-2xl font-bold text-white mb-2">Đặt hàng thành công!</h2>
+            <p className="text-gray-300 mb-2">
+              Mã đơn hàng của bạn là <span className="font-bold text-amber-400">{orderSuccess}</span>.
+            </p>
+            <p className="text-gray-400 text-sm mb-6">
+              DanComic sẽ liên hệ xác nhận và giao hàng trong thời gian sớm nhất.
+            </p>
+            <Link href="/danh-sach/sach">
+              <Button type="primary" danger size="large" className="bg-[#E53E3E] border-[#E53E3E]">
+                Tiếp tục mua sắm
               </Button>
-
-              <Link href="/danh-sach/sach" className="block mt-3">
-                <Button size="large" block>
-                  Tiếp tục mua sắm
+            </Link>
+          </div>
+        ) : cartBooksWithDetails.length === 0 ? (
+          <div className="py-16 bg-gray-800/50 border border-gray-700 rounded-2xl">
+            <Empty
+              description={<span className="text-gray-400">Giỏ hàng của bạn đang trống</span>}
+            >
+              <Link href="/danh-sach/sach">
+                <Button type="primary" danger className="bg-[#E53E3E] border-[#E53E3E]">
+                  Khám phá danh sách sách
                 </Button>
               </Link>
-            </div>
-          </Col>
-        </Row>
+            </Empty>
+          </div>
+        ) : (
+          <Row gutter={[24, 24]}>
+            {/* Cart Items */}
+            <Col xs={24} lg={16}>
+              <div className="bg-gray-800/70 border border-gray-700 rounded-2xl p-5 sm:p-6">
+                <h2 className="text-xl font-bold text-white mb-5">Sản phẩm</h2>
+                <div className="space-y-4">
+                  {cartBooksWithDetails.map((item) => (
+                    <div
+                      key={item.bookId}
+                      className="bg-gray-900/80 p-4 rounded-xl border border-gray-700/80 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
+                    >
+                      <div className="flex items-center gap-4 flex-1 min-w-0">
+                        <Image
+                          src={item.bookCover}
+                          alt={item.bookName}
+                          width={56}
+                          height={76}
+                          className="w-14 h-[76px] object-cover rounded-md shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/danh-sach/sach/${item.bookId}`}
+                            className="font-semibold text-white hover:text-red-400 line-clamp-2"
+                          >
+                            {item.bookName}
+                          </Link>
+                          <p className="text-xs text-gray-400 mt-1">
+                            {item.genres.join(", ")}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4 sm:gap-5 w-full sm:w-auto justify-between sm:justify-end">
+                        <InputNumber
+                          min={1}
+                          value={item.quantity}
+                          onChange={(val) =>
+                            handleQuantityChange(item.bookId, val || 1)
+                          }
+                          style={{ width: 68 }}
+                        />
+
+                        <div className="text-right min-w-[110px]">
+                          <p className="text-xs text-gray-400">Thành tiền</p>
+                          <p className="text-base font-bold text-red-400">
+                            {calculatePrice(item.bookPrice, item.quantity).toLocaleString("vi-VN")} ₫
+                          </p>
+                        </div>
+
+                        <Popconfirm
+                          title="Xóa khỏi giỏ hàng"
+                          description="Bạn có chắc chắn muốn xóa sản phẩm này?"
+                          onConfirm={() => handleRemoveItem(item.bookId)}
+                          okText="Xóa"
+                          cancelText="Hủy"
+                        >
+                          <Button danger icon={<DeleteOutlined />} />
+                        </Popconfirm>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Col>
+
+            {/* Order Summary */}
+            <Col xs={24} lg={8}>
+              <div className="bg-gray-800/70 border border-gray-700 rounded-2xl p-6 sticky top-20">
+                <h2 className="text-xl font-bold text-white mb-5">Tóm tắt đơn hàng</h2>
+
+                <div className="space-y-3 mb-5 pb-5 border-b border-gray-700 text-sm">
+                  <div className="flex justify-between text-gray-300">
+                    <span>Tạm tính:</span>
+                    <span>{totalPrice.toLocaleString("vi-VN")} ₫</span>
+                  </div>
+                  <div className="flex justify-between text-gray-300">
+                    <span>Phí vận chuyển:</span>
+                    <span className="text-emerald-400">Miễn phí</span>
+                  </div>
+                </div>
+
+                <div className="flex justify-between text-xl font-bold text-white mb-6">
+                  <span>Tổng cộng:</span>
+                  <span className="text-red-400">{totalPrice.toLocaleString("vi-VN")} ₫</span>
+                </div>
+
+                <Button
+                  type="primary"
+                  size="large"
+                  danger
+                  block
+                  icon={<ShoppingOutlined />}
+                  onClick={() => setCheckoutOpen(true)}
+                  className="bg-[#E53E3E] border-[#E53E3E] font-semibold"
+                >
+                  Đặt hàng ngay
+                </Button>
+
+                <Link href="/danh-sach/sach" className="block mt-3">
+                  <Button size="large" block>
+                    Tiếp tục mua sắm
+                  </Button>
+                </Link>
+              </div>
+            </Col>
+          </Row>
+        )}
       </div>
+
+      {/* Checkout Modal */}
+      <Modal
+        title="Thông tin đặt hàng"
+        open={checkoutOpen}
+        onCancel={() => setCheckoutOpen(false)}
+        footer={null}
+        centered
+      >
+        <Form form={form} layout="vertical" onFinish={handleConfirmOrder} className="mt-4">
+          <Form.Item
+            label="Họ và tên người nhận"
+            name="fullName"
+            rules={[{ required: true, message: "Vui lòng nhập họ tên" }]}
+          >
+            <Input placeholder="Nguyễn Văn A" size="large" />
+          </Form.Item>
+
+          <Form.Item
+            label="Số điện thoại"
+            name="phone"
+            rules={[
+              { required: true, message: "Vui lòng nhập số điện thoại" },
+              { pattern: /^[0-9+\-\s]{9,15}$/, message: "Số điện thoại không hợp lệ" },
+            ]}
+          >
+            <Input placeholder="0912 345 678" size="large" />
+          </Form.Item>
+
+          <Form.Item
+            label="Địa chỉ giao hàng"
+            name="address"
+            rules={[{ required: true, message: "Vui lòng nhập địa chỉ giao hàng" }]}
+          >
+            <Input.TextArea rows={2} placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" />
+          </Form.Item>
+
+          <Form.Item label="Ghi chú (không bắt buộc)" name="note">
+            <Input placeholder="Giao giờ hành chính..." />
+          </Form.Item>
+
+          <div className="flex justify-between items-center py-3 border-t border-gray-200 mb-4">
+            <span className="font-medium text-gray-600">Tổng thanh toán:</span>
+            <span className="text-xl font-bold text-red-600">
+              {totalPrice.toLocaleString("vi-VN")} ₫
+            </span>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button onClick={() => setCheckoutOpen(false)}>Hủy</Button>
+            <Button
+              type="primary"
+              danger
+              htmlType="submit"
+              loading={submitting}
+              className="bg-[#E53E3E] border-[#E53E3E]"
+            >
+              Xác nhận đặt hàng
+            </Button>
+          </div>
+        </Form>
+      </Modal>
 
       <ScrollToTop />
     </div>

@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
   const router = useRouter();
-  const { setIsAdmin, setIsLoggedIn, setAdminCredentials, setUserInfo } = useAuth();
+  const { setIsAdmin, setIsLoggedIn, setUserInfo } = useAuth();
 
   const onFinish = async (values: LoginValues) => {
     setLoading(true);
@@ -41,7 +41,6 @@ export default function LoginPage() {
         setIsAdmin(data.isAdmin);
         
         if (data.isAdmin) {
-          setAdminCredentials(values.email, values.password);
           message.success(data.message);
           router.push('/admin');
         } else {

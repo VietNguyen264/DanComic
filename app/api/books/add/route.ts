@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdminRequest } from '@/utils/admin-session';
 
 interface AddBookRequest {
   bookName?: string;
@@ -6,25 +7,18 @@ interface AddBookRequest {
   bookDescription?: string;
   bookPrice?: string;
   bookGenre?: string;
-  email?: string;
-  password?: string;
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const body: AddBookRequest = await request.json();
-    const { email, password, ...bookData } = body;
-
-    // Validate admin credentials
-    const adminEmail = process.env.ADMIN_EMAIL;
-    const adminPassword = process.env.ADMIN_PASSWORD;
-
-    if (email !== adminEmail || password !== adminPassword) {
+    if (!isAdminRequest(request)) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized - Admin access required' },
         { status: 401 }
       );
     }
+
+    const bookData: AddBookRequest = await request.json();
 
     // Validate book data
     if (!bookData.bookName?.trim() || !bookData.bookPrice?.trim() || !bookData.bookGenre?.trim()) {

@@ -7,7 +7,6 @@ import { ArrowLeftOutlined, DeleteOutlined } from "@ant-design/icons";
 import BookCard from "@/components/BookCard";
 import ScrollToTop from "@/components/ScrollToTop";
 import comicService from "@/services/comic/comic.service";
-import { useAuth } from "@/context/auth";
 import { useRouter } from "next/navigation";
 
 interface BookmarkedComic {
@@ -19,20 +18,12 @@ interface BookmarkedComic {
 const ITEMS_PER_PAGE = 12;
 
 export default function TheoDoinTruyenPage() {
-  const router = useRouter();
-  const { isLoggedIn } = useAuth();
   const [bookmarkedComics, setBookmarkedComics] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
 
   // Load bookmarked comics
   useEffect(() => {
-    if (!isLoggedIn) {
-      message.warning("Vui lòng đăng nhập để xem danh sách theo dõi");
-      router.push("/auth/login");
-      return;
-    }
-
     const loadBookmarks = async () => {
       try {
         setLoading(true);
@@ -77,7 +68,7 @@ export default function TheoDoinTruyenPage() {
     };
 
     loadBookmarks();
-  }, [isLoggedIn, router]);
+  }, []);
 
   const totalPages = Math.ceil(bookmarkedComics.length / ITEMS_PER_PAGE);
   const startIndex = currentPage * ITEMS_PER_PAGE;
@@ -104,6 +95,7 @@ export default function TheoDoinTruyenPage() {
     const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "{}");
     delete bookmarks[comicId];
     localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+    window.dispatchEvent(new Event("dancomic:storage-updated"));
     setBookmarkedComics(bookmarkedComics.filter(comic => comic.id !== comicId));
     message.success("Đã bỏ theo dõi truyện");
   };

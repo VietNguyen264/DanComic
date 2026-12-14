@@ -3,18 +3,34 @@
 import { useState, useEffect } from "react";
 import PaginatedBookGrid from "@/components/PaginatedBookGrid";
 import ScrollToTop from "@/components/ScrollToTop";
-import { Tabs, Button, Spin } from "antd";
+import { Tabs, Button, Skeleton } from "antd";
 import { SettingOutlined } from "@ant-design/icons";
 import { useAuth } from "@/context/auth";
 import Link from "next/link";
-import bookService from "@/services/book/book.service";
-import comicService from "@/services/comic/comic.service";
+import bookService, { BookType } from "@/services/book/book.service";
+import comicService, { ComicType } from "@/services/comic/comic.service";
+
+interface DisplayItem {
+  id: string;
+  bookName: string;
+  bookCover: string;
+  chapter: number;
+  genres: string[];
+  description: string;
+  rating: number;
+  views: number;
+  followers: number;
+  bookPrice?: string;
+}
+
+type RawBook = BookType & { id?: string; chapter?: number; rating?: number; views?: number; followers?: number };
+type RawComic = ComicType & { comicId?: string; chapter?: number };
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("all");
   const { isAdmin } = useAuth();
-  const [books, setBooks] = useState<any[]>([]);
-  const [comics, setComics] = useState<any[]>([]);
+  const [books, setBooks] = useState<DisplayItem[]>([]);
+  const [comics, setComics] = useState<DisplayItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {
@@ -27,8 +43,8 @@ export default function Home() {
       ]);
       
       // Map dữ liệu từ API để có field `id` cho BookGrid
-      const mappedBooks = (booksData || []).map((book: any) => ({
-        id: book.bookId || book.id,
+      const mappedBooks: DisplayItem[] = ((booksData || []) as RawBook[]).map((book) => ({
+        id: book.bookId || book.id || "",
         bookName: book.bookName,
         bookCover: book.bookCover,
         chapter: book.chapter || 0,
@@ -40,8 +56,8 @@ export default function Home() {
         bookPrice: book.bookPrice,
       }));
 
-      const mappedComics = (comicsData || []).map((comic: any) => ({
-        id: comic.comicId || comic.id,
+      const mappedComics: DisplayItem[] = ((comicsData || []) as RawComic[]).map((comic) => ({
+        id: comic.comicId || comic.id || "",
         bookName: comic.comicName,
         bookCover: comic.comicCover,
         chapter: comic.chapter || 0,
@@ -72,8 +88,12 @@ export default function Home() {
       key: "all",
       label: "TẤT CẢ",
       children: loading ? (
-        <div className="flex justify-center py-12">
-          <Spin size="large" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 py-6">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="bg-gray-800/80 border border-gray-700 rounded-xl p-4">
+              <Skeleton active avatar={{ shape: "square", size: 96 }} paragraph={{ rows: 3 }} />
+            </div>
+          ))}
         </div>
       ) : (
         <div className="space-y-12">
@@ -90,8 +110,12 @@ export default function Home() {
       key: "popular",
       label: "TRUYỆN HAY",
       children: loading ? (
-        <div className="flex justify-center py-12">
-          <Spin size="large" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 py-6">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="bg-gray-800/80 border border-gray-700 rounded-xl p-4">
+              <Skeleton active avatar={{ shape: "square", size: 96 }} paragraph={{ rows: 3 }} />
+            </div>
+          ))}
         </div>
       ) : (
         <div className="space-y-12">
@@ -110,8 +134,12 @@ export default function Home() {
       key: "books",
       label: "SÁCH BÁN CHẠY",
       children: loading ? (
-        <div className="flex justify-center py-12">
-          <Spin size="large" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 py-6">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="bg-gray-800/80 border border-gray-700 rounded-xl p-4">
+              <Skeleton active avatar={{ shape: "square", size: 96 }} paragraph={{ rows: 3 }} />
+            </div>
+          ))}
         </div>
       ) : (
         <div className="space-y-12">

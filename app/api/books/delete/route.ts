@@ -1,26 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdminRequest } from '@/utils/admin-session';
 
 interface DeleteBookRequest {
   id: string;
-  email?: string;
-  password?: string;
 }
 
 export async function DELETE(request: NextRequest): Promise<NextResponse> {
   try {
-    const body: DeleteBookRequest = await request.json();
-    const { id, email, password } = body;
-
-    // Validate admin credentials
-    const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-    const adminPassword = process.env.ADMIN_PASSWORD;
-
-    if (email !== adminEmail || password !== adminPassword) {
+    if (!isAdminRequest(request)) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized - Admin access required' },
         { status: 401 }
       );
     }
+
+    const body: DeleteBookRequest = await request.json();
+    const { id } = body;
 
     if (!id?.trim()) {
       return NextResponse.json(

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdminRequest } from '@/utils/admin-session';
 
 interface AddComicRequest {
   comicName?: string;
@@ -7,25 +8,18 @@ interface AddComicRequest {
   comicAuthor?: string;
   comicGenre?: string;
   chapter?: string;
-  email?: string;
-  password?: string;
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const body: AddComicRequest = await request.json();
-    const { email, password, ...comicData } = body;
-
-    // Validate admin credentials
-    const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-    const adminPassword = process.env.ADMIN_PASSWORD;
-
-    if (email !== adminEmail || password !== adminPassword) {
+    if (!isAdminRequest(request)) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized - Admin access required' },
         { status: 401 }
       );
     }
+
+    const comicData: AddComicRequest = await request.json();
 
     // Validate comic data
     if (!comicData.comicName?.trim() || !comicData.comicGenre?.trim()) {

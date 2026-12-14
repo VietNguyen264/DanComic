@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { setAdminSessionCookie, clearAdminSessionCookie } from '@/utils/admin-session';
 
 interface LoginRequest {
   email: string;
@@ -30,18 +31,22 @@ export async function POST(request: NextRequest): Promise<NextResponse<LoginResp
 
     // Check admin credentials (strict)
     if (email === adminEmail && password === adminPassword) {
-      return NextResponse.json(
+      const response = NextResponse.json(
         { success: true, isAdmin: true, message: 'Đăng nhập Admin thành công!' },
         { status: 200 }
       );
+      setAdminSessionCookie(response, email);
+      return response;
     }
 
     // Allow regular users to login with any email/password (not admin credentials)
     // This enables user registration feature
-    return NextResponse.json(
+    const response = NextResponse.json(
       { success: true, isAdmin: false, message: 'Đăng nhập thành công!' },
       { status: 200 }
     );
+    clearAdminSessionCookie(response);
+    return response;
   } catch (error) {
     return NextResponse.json(
       { success: false, isAdmin: false, message: 'Đăng nhập thất bại' },

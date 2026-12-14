@@ -5,7 +5,7 @@ import { Table, Button, Modal, Form, Input, Space, message, Card } from "antd";
 import { EditOutlined, DeleteOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import bookService, { BookType } from "@/services/book/book.service";
+import bookService, { BookType, CreateBookType } from "@/services/book/book.service";
 import { useAuth } from "@/context/auth";
 
 export default function AdminBookPage() {
@@ -16,15 +16,15 @@ export default function AdminBookPage() {
   const [loading, setLoading] = useState(false);
   const [tableLoading, setTableLoading] = useState(false);
   const router = useRouter();
-  const { isAdmin, adminEmail, adminPassword } = useAuth();
+  const { isAdmin, isLoaded } = useAuth();
 
   // Kiểm tra quyền admin
   useEffect(() => {
-    if (!isAdmin) {
+    if (isLoaded && !isAdmin) {
       message.error("Bạn không có quyền truy cập trang này");
       router.push("/");
     }
-  }, [isAdmin, router]);
+  }, [isAdmin, isLoaded, router]);
 
   // Load books
   useEffect(() => {
@@ -46,18 +46,14 @@ export default function AdminBookPage() {
   };
 
   // Thêm/Sửa sách
-  const handleSubmit = async (values: any) => {
-    if (!adminEmail || !adminPassword) {
-      message.error("Admin credentials missing");
-      return;
-    }
+  const handleSubmit = async (values: CreateBookType) => {
     setLoading(true);
     try {
       if (editingId) {
-        await bookService.updateBook(editingId, values, adminEmail, adminPassword);
+        await bookService.updateBook(editingId, values);
         message.success("Cập nhật sách thành công");
       } else {
-        await bookService.addBook(values, adminEmail, adminPassword);
+        await bookService.addBook(values);
         message.success("Thêm sách thành công");
       }
       setIsModalVisible(false);
@@ -74,10 +70,6 @@ export default function AdminBookPage() {
 
   // Xóa sách
   const handleDelete = async (id: string) => {
-    if (!adminEmail || !adminPassword) {
-      message.error("Admin credentials missing");
-      return;
-    }
     Modal.confirm({
       title: "Xóa sách",
       content: "Bạn có chắc chắn muốn xóa sách này?",
@@ -86,7 +78,7 @@ export default function AdminBookPage() {
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          await bookService.deleteBook(id, adminEmail, adminPassword);
+          await bookService.deleteBook(id);
           message.success("Xóa sách thành công");
           fetchBooks();
         } catch (error) {

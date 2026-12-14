@@ -1,10 +1,20 @@
+import axios from "axios";
 import axiosInstance from "@/utils/axios";
 
 // Simple cache mechanism
-const bookCache = {
-  data: null as any,
+const bookCache: {
+  data: BookType[] | null;
+  timestamp: number;
+  duration: number;
+} = {
+  data: null,
   timestamp: 0,
   duration: 30000, // 30 seconds cache
+};
+
+const clearBookCache = () => {
+  bookCache.data = null;
+  bookCache.timestamp = 0;
 };
 
 export type BookType = {
@@ -60,50 +70,23 @@ const bookService = {
     }
   },
 
-  addBook: async (bookPayload: CreateBookType, email?: string, password?: string): Promise<BookType> => {
-    if (!email || !password) {
-      throw new Error('Admin credentials required');
-    }
-    const response = await fetch('/api/books/add', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...bookPayload, email, password }),
-    });
-    if (!response.ok) {
-      throw new Error('Failed to add book');
-    }
-    const result = await response.json();
-    return result.data;
+  addBook: async (bookPayload: CreateBookType): Promise<BookType> => {
+    const response = await axios.post('/api/books/add', bookPayload);
+    clearBookCache();
+    return response.data.data;
   },
 
-  updateBook: async (id: string, bookPayload: UpdateBookType, email?: string, password?: string): Promise<BookType> => {
-    if (!email || !password) {
-      throw new Error('Admin credentials required');
-    }
-    const response = await fetch('/api/books/update', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, ...bookPayload, email, password }),
-    });
-    if (!response.ok) {
-      throw new Error('Failed to update book');
-    }
-    const result = await response.json();
-    return result.data;
+  updateBook: async (id: string, bookPayload: UpdateBookType): Promise<BookType> => {
+    const response = await axios.put('/api/books/update', { id, ...bookPayload });
+    clearBookCache();
+    return response.data.data;
   },
 
-  deleteBook: async (id: string, email?: string, password?: string): Promise<void> => {
-    if (!email || !password) {
-      throw new Error('Admin credentials required');
-    }
-    const response = await fetch('/api/books/delete', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, email, password }),
+  deleteBook: async (id: string): Promise<void> => {
+    await axios.delete('/api/books/delete', {
+      data: { id },
     });
-    if (!response.ok) {
-      throw new Error('Failed to delete book');
-    }
+    clearBookCache();
   },
 };
 

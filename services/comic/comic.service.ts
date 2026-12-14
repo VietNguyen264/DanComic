@@ -1,10 +1,20 @@
+import axios from "axios";
 import axiosInstance from "@/utils/axios";
 
 // Simple cache mechanism
-const comicCache = {
-  data: null as any,
+const comicCache: {
+  data: ComicType[] | null;
+  timestamp: number;
+  duration: number;
+} = {
+  data: null,
   timestamp: 0,
   duration: 30000, // 30 seconds cache
+};
+
+const clearComicCache = () => {
+  comicCache.data = null;
+  comicCache.timestamp = 0;
 };
 
 export type ComicType = {
@@ -63,50 +73,23 @@ const comicService = {
     }
   },
 
-  addComic: async (comicPayload: CreateComicType, email?: string, password?: string): Promise<ComicType> => {
-    if (!email || !password) {
-      throw new Error('Admin credentials required');
-    }
-    const response = await fetch('/api/comics/add', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...comicPayload, email, password }),
-    });
-    if (!response.ok) {
-      throw new Error('Failed to add comic');
-    }
-    const result = await response.json();
-    return result.data;
+  addComic: async (comicPayload: CreateComicType): Promise<ComicType> => {
+    const response = await axios.post('/api/comics/add', comicPayload);
+    clearComicCache();
+    return response.data.data;
   },
 
-  updateComic: async (id: string, comicPayload: UpdateComicType, email?: string, password?: string): Promise<ComicType> => {
-    if (!email || !password) {
-      throw new Error('Admin credentials required');
-    }
-    const response = await fetch('/api/comics/update', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, ...comicPayload, email, password }),
-    });
-    if (!response.ok) {
-      throw new Error('Failed to update comic');
-    }
-    const result = await response.json();
-    return result.data;
+  updateComic: async (id: string, comicPayload: UpdateComicType): Promise<ComicType> => {
+    const response = await axios.put('/api/comics/update', { id, ...comicPayload });
+    clearComicCache();
+    return response.data.data;
   },
 
-  deleteComic: async (id: string, email?: string, password?: string): Promise<void> => {
-    if (!email || !password) {
-      throw new Error('Admin credentials required');
-    }
-    const response = await fetch('/api/comics/delete', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, email, password }),
+  deleteComic: async (id: string): Promise<void> => {
+    await axios.delete('/api/comics/delete', {
+      data: { id },
     });
-    if (!response.ok) {
-      throw new Error('Failed to delete comic');
-    }
+    clearComicCache();
   },
 };
 

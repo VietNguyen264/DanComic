@@ -5,7 +5,7 @@ import { Table, Button, Modal, Form, Input, Space, message, Card } from "antd";
 import { EditOutlined, DeleteOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import comicService, { ComicType } from "@/services/comic/comic.service";
+import comicService, { ComicType, CreateComicType } from "@/services/comic/comic.service";
 import { useAuth } from "@/context/auth";
 
 export default function AdminComicPage() {
@@ -16,7 +16,7 @@ export default function AdminComicPage() {
   const [loading, setLoading] = useState(false);
   const [tableLoading, setTableLoading] = useState(false);
   const router = useRouter();
-  const { isAdmin, isLoaded, adminEmail, adminPassword } = useAuth();
+  const { isAdmin, isLoaded } = useAuth();
 
   // Kiểm tra quyền admin
   useEffect(() => {
@@ -46,26 +46,23 @@ export default function AdminComicPage() {
   };
 
   // Thêm/Sửa truyện tranh
-  const handleSubmit = async (values: any) => {
-    if (!adminEmail || !adminPassword) {
-      message.error("Admin credentials missing");
-      return;
-    }
+  const handleSubmit = async (values: CreateComicType) => {
     setLoading(true);
     try {
       if (editingId) {
-        await comicService.updateComic(editingId, values, adminEmail, adminPassword);
+        await comicService.updateComic(editingId, values);
         message.success("Cập nhật truyện tranh thành công");
       } else {
-        await comicService.addComic(values, adminEmail, adminPassword);
+        await comicService.addComic(values);
         message.success("Thêm truyện tranh thành công");
       }
       setIsModalVisible(false);
       form.resetFields();
       setEditingId(null);
       fetchComics();
-    } catch (error: any) {
-      message.error(`Lỗi khi lưu truyện tranh: ${error.message}`);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Đã xảy ra lỗi không xác định";
+      message.error(`Lỗi khi lưu truyện tranh: ${errorMessage}`);
     } finally {
       setLoading(false);
     }
@@ -73,10 +70,6 @@ export default function AdminComicPage() {
 
   // Xóa truyện tranh
   const handleDelete = async (id: string) => {
-    if (!adminEmail || !adminPassword) {
-      message.error("Admin credentials missing");
-      return;
-    }
     Modal.confirm({
       title: "Xóa truyện tranh",
       content: "Bạn có chắc chắn muốn xóa truyện tranh này?",
@@ -85,7 +78,7 @@ export default function AdminComicPage() {
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          await comicService.deleteComic(id, adminEmail, adminPassword);
+          await comicService.deleteComic(id);
           message.success("Xóa truyện tranh thành công");
           fetchComics();
         } catch (error) {
